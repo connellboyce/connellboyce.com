@@ -18,9 +18,6 @@ interface Post {
     body?: PortableTextBlock[];
 }
 
-// Re-fetch from Sanity at most once a minute so CMS edits show up without a redeploy
-export const revalidate = 60;
-
 const POST_QUERY =`*[_type == "post" && slug.current == $slug][0]{
     title,
     description,
@@ -31,20 +28,7 @@ const POST_QUERY =`*[_type == "post" && slug.current == $slug][0]{
     body
 }`;
 
-const POST_SLUGS_QUERY = `*[_type == "post" && defined(slug.current)]{ "slug": slug.current }`;
-
 const getPost = (slug: string) => client.fetch<Post | null>(POST_QUERY, { slug });
-
-export async function generateStaticParams() {
-    // If Sanity is unreachable at build time (e.g. CI with placeholder credentials),
-    // skip prerendering; posts are rendered on demand instead.
-    try {
-        return await client.fetch<{ slug: string }[]>(POST_SLUGS_QUERY);
-    } catch (error) {
-        console.error("Failed to fetch post slugs from Sanity; skipping prerender:", error);
-        return [];
-    }
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;

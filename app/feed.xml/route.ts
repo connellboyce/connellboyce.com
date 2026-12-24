@@ -1,7 +1,9 @@
 import { client } from "@/sanity/lib/client";
 
-// Re-fetch from Sanity at most once an hour
-export const revalidate = 3600;
+// Build on every request (time-based ISR doesn't work on Amplify; see
+// app/(site)/layout.tsx, which doesn't cover this route); the
+// Cache-Control header below lets CloudFront and feed readers cache it briefly
+export const dynamic = "force-dynamic";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://connellboyce.com").replace(/\/$/, "");
 const FEED_TITLE = "Connell Boyce";
@@ -80,6 +82,7 @@ ${posts.map(renderItem).join("\n")}
     return new Response(xml, {
         headers: {
             "Content-Type": "application/rss+xml; charset=utf-8",
+            "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
         },
     });
 }

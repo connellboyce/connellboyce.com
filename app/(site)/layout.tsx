@@ -10,6 +10,11 @@ const josefinSans = Josefin_Sans({
   variable: "--font-josefin",
 });
 
+// Render every site page on each request so CMS edits show up immediately.
+// Time-based ISR (`revalidate`) doesn't work on Amplify: regenerated pages are
+// never persisted, so visitors got the build-time copy (x-nextjs-cache: STALE).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Connell Boyce",
   description: "Full Stack Developer, always learning!",
