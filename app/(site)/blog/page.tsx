@@ -9,9 +9,6 @@ export const metadata: Metadata = {
     title: "Blog | Connell Boyce",
 };
 
-// Re-fetch from Sanity at most once a minute so CMS edits show up without a redeploy
-export const revalidate = 60;
-
 // Number of posts shown in the "recent posts" grid (one row on desktop)
 const RECENT_COUNT = 3;
 
